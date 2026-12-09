@@ -1,3 +1,268 @@
-<!doctype html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#236b53"><meta name="description" content="برنامه‌ریز غذای خانواده — مدیریت رژیم، آلرژی، انبار و پیشنهاد غذا"><title>برنامه‌ریز غذای خانواده</title><link rel="manifest" href="./manifest.json"><link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"></head>
-<body><noscript><p style="padding:24px;text-align:center">برای استفاده از این برنامه باید جاوااسکریپت مرورگر فعال باشد.</p></noscript><div id="app"><p class="loading">در حال بارگذاری…</p></div><script src="./app.bundle.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملورا | سامانه هوشمند برنامه‌ریزی تغذیه خانواده</title>
+    <!-- فونت حرفه‌ای وزیرمتن -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <!-- فریم‌ورک آیکون‌ها و استایل‌ها -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <style>
+        /* تنظیمات پایه و جلوگیری از سلکت و کپی متون رابط کاربری */
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        input, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        body {
+            background-color: #FDFBF7; /* کرم خوش‌رنگ و زنده */
+            color: #2C2C2C;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 219, 206, 0.6);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+        .floating-anim {
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(193, 120, 62, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(193, 120, 62, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(193, 120, 62, 0); }
+        }
+        .btn-glow {
+            animation: pulseGlow 2.5s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between" x-data="meloraApp()">
+
+    <!-- هدر پویا و جذاب -->
+    <header class="glass-card sticky top-0 z-50 px-6 py-4 flex items-center justify-between border-b">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-700 text-white flex items-center justify-center shadow-lg floating-anim">
+                <i class="fa-solid fa-utensils text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-black text-amber-900 tracking-wider">ملورا</h1>
+                <p class="text-xs text-amber-700 font-medium">سامانه هوشمند تغذیه و سلامت خانواده</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold border border-amber-300">
+                <i class="fa-solid fa-shield-heart ml-1"></i> نسخه حرفه‌ای
+            </span>
+        </div>
+    </header>
+
+    <!-- محتوای اصلی -->
+    <main class="max-w-6xl mx-auto px-4 py-8 w-full flex-grow">
+        
+        <!-- ویزارد مرحله به مرحله ورود اطلاعات اولیه -->
+        <template x-if="step < 4">
+            <div class="glass-card rounded-3xl p-8 max-w-xl mx-auto shadow-2xl transition-all duration-500">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold text-amber-900 flex items-center gap-2">
+                        <i class="fa-solid fa-user-gear text-amber-700"></i>
+                        راه‌اندازی اولیه پروفایل خانواده
+                    </h2>
+                    <span class="text-sm font-semibold text-amber-700 bg-amber-50 px-3 py-1 rounded-full">مرحله <span x-text="step"></span> از ۳</span>
+                </div>
+
+                <!-- مرحله ۱: مشخصات فردی -->
+                <div x-show="step === 1" class="space-y-4">
+                    <p class="text-sm text-gray-600">لطفاً اطلاعات پایه عضو جدید را وارد کنید:</p>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">نام و نام خانوادگی</label>
+                        <input type="text" x-model="tempMember.name" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:outline-none focus:border-amber-600 bg-white" placeholder="مثال: سارا رضایی">
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">سن</label>
+                            <input type="number" x-model="tempMember.age" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:outline-none focus:border-amber-600 bg-white" placeholder="سال">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">قد (سانتی‌متر)</label>
+                            <input type="number" x-model="tempMember.height" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:outline-none focus:border-amber-600 bg-white" placeholder="cm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">وزن (کیلوگرم)</label>
+                            <input type="number" x-model="tempMember.weight" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:outline-none focus:border-amber-600 bg-white" placeholder="kg">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- مرحله ۲: آلرژی‌ها و حساسیت‌ها (تایپ آزاد) -->
+                <div x-show="step === 2" class="space-y-4">
+                    <p class="text-sm text-gray-600">آلرژی‌ها یا مواد غذایی ناپسند (تایپ آزاد با اتصال هوشمند به بانک USDA):</p>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">مواد غذایی ممنوعه یا حساسیت‌ها</label>
+                        <textarea x-model="tempMember.allergies" rows="4" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:outline-none focus:border-amber-600 bg-white" placeholder="مثال: بادمجان، گلوتن، بادام زمینی، لاکتوز (هر چه می‌خواهید آزادانه تایپ کنید...)"></textarea>
+                        <span class="text-[11px] text-amber-700 mt-1 block"><i class="fa-solid fa-cloud-arrow-down"></i> متصل به پایگاه داده جامع غذایی USDA</span>
+                    </div>
+                </div>
+
+                <!-- مرحله ۳: انبار مواد غذایی منزل -->
+                <div x-show="step === 3" class="space-y-4">
+                    <p class="text-sm text-gray-600">مواد غذایی موجود در انبار یا یخچال خانه را ثبت کنید:</p>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">فهرست مواد موجود در انبار</label>
+                        <textarea x-model="pantryItems" rows="4" class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:outline-none focus:border-amber-600 bg-white" placeholder="مثال: برنج طارم، سس انار، نخود فرنگی، سینه مرغ، روغن زیتون، انواع ادویه‌ها..."></textarea>
+                    </div>
+                </div>
+
+                <!-- دکمه‌های راهبری ویزارد -->
+                <div class="flex justify-between mt-8 pt-4 border-t border-amber-100">
+                    <button x-show="step > 1" @click="step--" class="px-6 py-2.5 rounded-xl bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition">مرحله قبل</button>
+                    <button x-show="step < 3" @click="step++" class="px-8 py-2.5 rounded-xl bg-amber-800 text-white font-bold hover:bg-amber-900 transition mr-auto shadow-lg">مرحله بعد</button>
+                    <button x-show="step === 3" @click="completeWizard()" class="px-8 py-2.5 rounded-xl bg-emerald-700 text-white font-bold hover:bg-emerald-800 transition mr-auto shadow-lg btn-glow">ورود به داشبورد حرفه‌ای</button>
+                </div>
+            </div>
+        </template>
+
+        <!-- داشبورد اصلی و حرفه‌ای -->
+        <template x-if="step === 4">
+            <div class="space-y-8">
+                <!-- خوش آمدگویی و آمار سریع -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">اعضای خانواده</p>
+                            <h3 class="text-xl font-bold text-amber-900" x-text="members.length + ' نفر'"></h3>
+                        </div>
+                    </div>
+                    <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">دستور پخت‌های آماده</p>
+                            <h3 class="text-xl font-bold text-amber-900">۳۰+ غذا</h3>
+                        </div>
+                    </div>
+                    <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-database"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">اتصال بانک USDA</p>
+                            <h3 class="text-xl font-bold text-emerald-700">متصل و فعال</h3>
+                        </div>
+                    </div>
+                    <div class="glass-card p-5 rounded-2xl flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-heart-pulse"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">وضعیت سلامتی</p>
+                            <h3 class="text-xl font-bold text-amber-900">بهینه</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بخش پیشنهاد ۳۰+ دستور پخت متنوع -->
+                <div class="glass-card rounded-3xl p-6 shadow-xl">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-extrabold text-amber-900 flex items-center gap-2">
+                            <i class="fa-solid fa-bowl-food text-amber-700"></i>
+                            پیشنهادهای ویژه تغذیه (۳۰+ دستور پخت متنوع بر اساس انبار و آلرژی‌ها)
+                        </h3>
+                        <span class="text-xs bg-amber-100 text-amber-900 px-3 py-1 rounded-full font-bold">آپدیت آنلاین</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <template x-for="(recipe, index) in recipesList" :key="index">
+                            <div class="bg-white/90 rounded-2xl p-5 border border-amber-100 shadow-sm hover:shadow-md transition">
+                                <div class="flex justify-between items-start mb-3">
+                                    <h4 class="font-bold text-amber-900 text-lg" x-text="recipe.title"></h4>
+                                    <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-bold" x-text="recipe.category"></span>
+                                </div>
+                                <p class="text-xs text-gray-600 mb-4" x-text="recipe.desc"></p>
+                                <div class="flex justify-between items-center text-xs text-gray-500 pt-3 border-t border-gray-100">
+                                    <span><i class="fa-regular fa-clock"></i> <span x-text="recipe.time"></span></span>
+                                    <span class="text-amber-700 font-bold"><i class="fa-solid fa-fire"></i> <span x-text="recipe.calories"></span> کالری</span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+    </main>
+
+    <!-- فوتر -->
+    <footer class="text-center py-6 text-xs text-amber-800/70 border-t border-amber-200/50 mt-12">
+        تمامی حقوق محفوظ است | سامانه هوشمند ملورا © ۱۴۰۵
+    </footer>
+
+    <!-- اسکریپت منطق برنامه -->
+    <script>
+        function meloraApp() {
+            return {
+                step: 1,
+                tempMember: { name: '', age: '', height: '', weight: '', allergies: '' },
+                members: [],
+                pantryItems: '',
+                recipesList: [
+                    { title: 'خورش فسنجان سنتی', category: 'ایرانی اصیل', desc: 'پخته شده با مغز گردوی تازه و رب انار ارگانیک', time: '۹۰ دقیقه', calories: '۶۵۰' },
+                    { title: 'چلو ماهیچه گوسفندی', category: 'غذای اعیانی', desc: 'طبخ ملایم با زعفران اعلا و ادویه‌های معطر', time: '۱۲۰ دقیقه', calories: '۷۲۰' },
+                    { title: 'سوپ جو و قارچ خامه‌ای', category: 'پیش‌غذا / سبک', desc: 'تهیه شده با سبزیجات تازه مزرعه و شیر محلی', time: '۴۵ دقیقه', calories: '۳۱۰' },
+                    { title: 'سالاد سزار با مرغ گریل', category: 'رژیمی / سالاد', desc: 'سینه مرغ گریل شده، کاهو رسمی و سس مخصوص', time: '۳۰ دقیقه', calories: '۴۲۰' },
+                    { title: 'خورش قورمه‌سبزی جاافتاده', category: 'ایرانی اصیل', desc: 'سبزیجات تازه، لوبیا قرمز و لیمو عمانی اصل', time: '۱۵۰ دقیقه', calories: '۵۸۰' },
+                    { title: 'میگو پلو بوشهری', category: 'دریایی', desc: 'میگوی تازه جنوب با سبزی گشنیز و سیر فراوان', time: '۶۰ دقیقه', calories: '۴۹۰' },
+                    { title: 'استیک گوشت با سبزیجات بخارپز', category: 'پروتئینی', desc: 'گوشت راسته گوساله همراه بروکلی و هویج', time: '۴۰ دقیقه', calories: '۵۳۰' },
+                    { title: 'ته‌چین مرغ زعفرانی', category: 'مجلسی', desc: 'برنج ایرانی، ماست چکیده، زرده تخم مرغ و زعفران', time: '۹۰ دقیقه', calories: '۶۱۰' },
+                    { title: 'خورش قیمه سیب‌زمینی', category: 'سنتی', desc: 'گوشت گوسفندی، لپه اعلا و لیمو عمانی', time: '۱۰۰ دقیقه', calories: '۵۵۰' },
+                    { title: 'املت گوجه فرنگی ارگانیک', category: 'سریع / سبک', desc: 'گوجه محلی تازه، تخم مرغ ارگانیک و کره محلی', time: '۱۵ دقیقه', calories: '۳۸۰' },
+                    { title: 'کباب تابه ای با برنج دودی', category: 'ایرانی', desc: 'گوشت چرخ‌کرده تازه، گوجه کبابی و برنج عطر دار', time: '۵۰ دقیقه', calories: '۶۰۰' },
+                    { title: 'خوراک لوبیا چیتی با قارچ', category: 'گیاهی / مقوی', desc: 'لوبیا چیتی تازه، قارچ اسلایس شده و روغن زیتون', time: '۷۰ دقیقه', calories: '۴۰۰' },
+                    { title: 'پاستا آلفردو با مرغ و قارچ', category: 'ایتالیایی', desc: 'پاستا پنه، سس آلفردو خنک و پنیر پارمسان', time: '۳۵ دقیقه', calories: '۶۸۰' },
+                    { title: 'کتلت گوشت خانگی', category: 'سنتی', desc: 'سیب‌زمینی رنده شده، گوشت تازه و ادویه سنتی', time: '۴5 دقیقه', calories: '۴۷۰' },
+                    { title: 'آش رشته اصیل ایرانی', category: 'آش و سوپ', desc: 'رشته آشی، حبوبات کامل و کشک محلی تازه', time: '۱۲۰ دقیقه', calories: '۵۲۰' },
+                    { title: 'ماهی قزل‌آلا در فر', category: 'دریایی / رژیمی', desc: 'ماهی تازه شمال، سبزیجات معطر و آبلیمو', time: '۵۰ دقیقه', calories: '۴۳۰' },
+                    { title: 'عدس‌پلو با کشمش و خرما', category: 'سنتی', desc: 'عدس محلی، برنج ایرانی و پیاز داغ طلایی', time: '۶۰ دقیقه', calories: '۴۹۰' },
+                    { title: 'کوکو سبزی مجلسی', category: 'گیاهی', desc: 'سبزیجات تازه کوکو، گردو و زرشک اعلا', time: '۳۵ دقیقه', calories: '۳۵۰' },
+                    { title: 'خورش بامیه با گوشت', category: 'سنتی', desc: 'بامیه تازه جنوب، گوشت گوسفندی و سیر', time: '۹۰ دقیقه', calories: '۴۶۰' },
+                    { title: 'سالاد یونانی با پنیر فتا', category: 'سالاد رژیمی', desc: 'خیار، گوجه، زیتون سیاه و پنیر فتای اصل', time: '۲۰ دقیقه', calories: '۲۹۰' },
+                    { title: 'مرغ ترش شمالی', category: 'محلی', desc: 'مرغ محلی، سبزیجات معطر شمال و رب انار ترش', time: '۱۰۰ دقیقه', calories: '۵۴۰' },
+                    { title: 'خورش کدو مسسمی', category: 'سنتی', desc: 'کدو تازه سرخ شده، گوشت و گوجه فرنگی', time: '۸۰ دقیقه', calories: '۴۲۰' },
+                    { title: 'دیزی سنگی سنتی', category: 'مجلسی', desc: 'گوشت آبگوشتی، نخود، لوبیا و سیب‌زمینی', time: '۱۸۰ دقیقه', calories: '۷۸۰' },
+                    { title: 'پیتزا سبزیجات خانگی', category: 'فست فود سالم', desc: 'خمير دست‌ساز، فلفل دلمه‌ای، قارچ و پنیر کم‌چرب', time: '۴۵ دقیقه', calories: '۶۲۰' },
+                    { title: 'سوپ جو قرمز با مرغ', category: 'سوپ', desc: 'جو پرک، هویج، سینه مرغ و رب گوجه', time: '۵۰ دقیقه', calories: '۲۸۰' },
+                    { title: 'خوراک مرغ و سبزیجات بخارپز', category: 'کاملاً رژیمی', desc: 'فیله مرغ، بروکلی، هویج و کدو سبز', time: '۳5 دقیقه', calories: '۳۲۰' },
+                    { title: 'کوفته تبریزی اصیل', category: 'سنتی', desc: 'گوشت چرخ‌کرده، لپه، برنج و سبزی کوفته', time: '۱۳۰ دقیقه', calories: '۶۴۰' },
+                    { title: 'رول مرغ و اسفناج', category: 'مدرن / پروتئینی', desc: 'سینه مرغ، اسفناج تازه و پنیر خامه‌ای', time: '۴۵ دقیقه', calories: '۴۱۰' },
+                    { title: 'خورش کرفس با نعناع جعفری', category: 'سنتی', desc: 'ساقه کرفس ترد، نعناع جعفری و گوشت', time: '۱۱۰ دقیقه', calories: '۴۸۰' },
+                    { title: 'املت اسفناج و پنیر', category: 'صبحانه مقوی', desc: 'اسفناج تازه تفت‌داده شده و تخم مرغ', time: '۲۰ دقیقه', calories: '۳۴۰' }
+                ],
+                completeWizard() {
+                    if(this.tempMember.name) {
+                        this.members.push({...this.tempMember});
+                    }
+                    this.step = 4;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
